@@ -284,3 +284,16 @@ h1, h2, h3, h4 {
 [data-reveal='off'] .pop-in {
   animation-play-state: paused;
 }
+
+/* Portal stage tube pours in from empty on load */
+.stage-fill { animation: stage-pour 1.6s cubic-bezier(0.3, 1.1, 0.4, 1) both, tube-flow 2.5s linear 1.6s infinite; }
+@keyframes stage-pour { from { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .stage-fill { animation: none !important; } }
+
+/* Flashcard flip */
+.flip-card { perspective: 1200px; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.4, 1); transform-style: preserve-3d; }
+.flip-inner.is-flipped { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }

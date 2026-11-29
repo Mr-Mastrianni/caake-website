@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdminApi } from '@/lib/admin-auth'
-import { createClient, getLead, setLeadStatus } from '@/lib/db'
+import { getLead, setLeadStatus } from '@/lib/db'
+import { createClientWithSteps } from '@/lib/clients'
 
 const Body = z.object({ status: z.enum(['new', 'contacted', 'booked', 'won', 'lost']) })
 const UUID = /^[0-9a-f-]{36}$/i
@@ -20,7 +21,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     await setLeadStatus(params.id, parsed.data.status)
     // A won lead becomes a client, so the retention agent can keep them coming back.
     if (parsed.data.status === 'won' && lead.status !== 'won') {
-      await createClient({
+      await createClientWithSteps({
         name: lead.name || lead.company || 'New client',
         email: lead.email,
         company: lead.company,
