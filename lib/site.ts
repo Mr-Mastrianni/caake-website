@@ -111,7 +111,7 @@ export const SERVICES: Service[] = [
     title: 'Websites that book customers',
     plain: 'Fast, phone-friendly sites that answer “can I trust you?” and “how do I book?” in the first ten seconds.',
     bestFor: 'Clinics, home care agencies, recovery homes, wellness practices, consultants, local shops.',
-    examples: ['Blessed Recovery Agency', 'Fourth Quarter Consulting', 'Ruby Root & Co.', 'Taste Bud Therapy'],
+    examples: ['Blessed Recovery Agency', 'Fourth Quarter Consulting', 'Living Oncology'],
   },
   {
     id: 'follow-up',
@@ -287,11 +287,8 @@ export const CASE_STUDIES: CaseStudy[] = [
 
 export type SiteProof = { name: string; what: string; url: string }
 
-// Small-business sites we built. Confirm each client is happy to be listed before going live.
+// Small-business sites we built. Only list clients who have said yes.
 export const SMALL_BUSINESS_SITES: SiteProof[] = [
   { name: 'Fourth Quarter Consulting', what: 'Financial consulting firm: services, booking form and click-to-call', url: 'https://fourth-quarter-consulting.vercel.app/' },
-  { name: 'Ruby Root & Co.', what: 'Small-batch botanical elixir brand', url: 'https://sahjuice.vercel.app/' },
-  { name: 'Taste Bud Therapy', what: 'Private chef and wellness brand with a Substack journal feed', url: 'https://tastebudtherapy.vercel.app/' },
-  { name: 'The Forge & The Roost', what: 'Homestead farm brand story site', url: 'https://forge-and-roost.vercel.app/' },
   { name: 'Out of Town Shooter', what: 'Book launch site for Halo Publishing', url: 'https://halopublishingllc.com/' },
 ]
