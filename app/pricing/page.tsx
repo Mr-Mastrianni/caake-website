@@ -43,7 +43,7 @@ export default function PricingPage() {
         lede="Start with the free audit. If you want us to build the fix, you’ll get one fixed price in writing first."
       />
 
-      <section className="section-padding pt-0">
+      <section className="px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {PACKAGES.map((p) => (

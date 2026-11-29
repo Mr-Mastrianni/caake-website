@@ -27,7 +27,7 @@ export default function CaseStudyPage({ params }: { params: { slug: string } }) 
         { name: 'Work', url: 'https://www.caake.org/work' },
         { name: c.client, url: `https://www.caake.org/work/${c.slug}` },
       ])}
-      <article className="section-padding pt-24 md:pt-32">
+      <article className="px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-20 md:pb-28">
         <div className="container-custom max-w-3xl">
           <Link href="/work" className="text-sm text-white/60 hover:text-gold inline-flex items-center gap-1 mb-8">
             <ArrowLeft size={14} aria-hidden="true" /> All work

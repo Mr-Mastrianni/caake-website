@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { ArrowRight, Search, Hammer, Rocket, Globe, MessageSquareReply, AppWindow, Bot, GraduationCap, Users } from 'lucide-react'
 import { CASE_STUDIES, PACKAGES, SERVICES, SITE, SMALL_BUSINESS_SITES } from '@/lib/site'
 import { CaseCard, CtaBand, PrimaryCta } from '@/components/marketing'
+import { LiquidText } from '@/components/liquid-text'
+import { AnimatedLogo } from '@/components/animated-logo'
 
 const serviceIcons = {
   websites: Globe,
@@ -59,19 +61,28 @@ export default function HomePage() {
 
         <div className="relative z-10 container-custom">
           <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
-            <img src="/logocaake.png" alt="C.A.A.K.E. logo" className="w-28 md:w-36 h-auto mb-8 drop-shadow-2xl" />
-            <p className="text-gold text-sm font-medium uppercase tracking-wider mb-4">
+            <AnimatedLogo className="w-48 sm:w-60 md:w-72 mb-6" />
+            <p className="text-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] mb-4 pop-in" style={{ animationDelay: '0.3s' }}>
               Websites · Booking & follow-up · Custom apps · AI
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight">
-              We find where you’re losing customers.{' '}
-              <span className="text-gold-gradient">Then we build the fix.</span>
-            </h1>
-            <p className="text-lg md:text-xl text-white/70 mb-10 max-w-2xl leading-relaxed">
+            <LiquidText
+              className="mb-6"
+              startDelay={0.5}
+              lines={[
+                { text: 'Stop losing', tone: 'chrome' },
+                { text: 'customers.', tone: 'gold' },
+              ]}
+            />
+            <p className="text-xl md:text-2xl text-white font-semibold mb-3 pop-in" style={{ animationDelay: '1.4s' }}>
+              We find the leaks. Then we build the fix.
+            </p>
+            <p className="text-lg md:text-xl text-white/70 mb-10 max-w-2xl leading-relaxed pop-in" style={{ animationDelay: '1.6s' }}>
               C.A.A.K.E. is a {SITE.city}, {SITE.regionName} team that builds the websites, booking and follow-up
               systems, custom apps and AI tools that small businesses and healthcare organizations run on.
             </p>
-            <PrimaryCta className="text-lg px-8 py-4 rounded-full shadow-lg shadow-gold/20" />
+            <div className="pop-in" style={{ animationDelay: '1.8s' }}>
+              <PrimaryCta className="text-lg md:text-xl px-8 md:px-10 py-4 md:py-5 rounded-full shadow-lg shadow-gold/30 font-semibold" />
+            </div>
             <p className="mt-4 text-sm text-white/50">
               Free, 15 minutes, no obligation. Projects from {startPrice}, fixed price.
             </p>

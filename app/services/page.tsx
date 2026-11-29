@@ -26,7 +26,7 @@ export default function ServicesPage() {
         <PrimaryCta />
       </PageHero>
 
-      <section className="section-padding pt-0">
+      <section className="px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
         <div className="container-custom max-w-5xl space-y-6">
           {SERVICES.map((s, i) => (
             <article id={s.id} key={s.id} className="card p-6 md:p-10 scroll-mt-28 grid md:grid-cols-[1fr_1.2fr] gap-6 md:gap-10">

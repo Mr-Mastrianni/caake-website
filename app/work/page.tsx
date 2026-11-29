@@ -22,7 +22,7 @@ export default function WorkPage() {
         lede="Every project shows its real status. Where a deployment is private, we’ll walk you through it on a call instead of inventing numbers."
       />
 
-      <section className="section-padding pt-0">
+      <section className="px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {CASE_STUDIES.map((c) => (
@@ -69,7 +69,12 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <CtaBand title="Want results like these for your business?" />
+      <CtaBand
+        lines={[
+          { text: 'Your business', tone: 'chrome' },
+          { text: 'is next.', tone: 'gold' },
+        ]}
+      />
     </div>
   )
 }

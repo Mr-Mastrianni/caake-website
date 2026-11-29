@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { AUDIT_DELIVERABLE, CTA, SITE, type CaseStatus, type CaseStudy } from '@/lib/site'
 import { cn } from '@/lib/utils'
+import { LiquidText, type LiquidLine } from '@/components/liquid-text'
+import { Reveal } from '@/components/reveal'
 
 export function PrimaryCta({ className, label = CTA.label }: { className?: string; label?: string }) {
   return (
@@ -24,7 +26,7 @@ export function PageHero({
   children?: React.ReactNode
 }) {
   return (
-    <section className="section-padding pt-24 md:pt-32 pb-12 md:pb-16">
+    <section className="px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-12 md:pb-16">
       <div className="container-custom max-w-4xl text-center">
         <p className="text-gold text-sm font-medium uppercase tracking-wider">{eyebrow}</p>
         <h1 className="font-display text-4xl md:text-6xl font-bold mt-4 mb-6 leading-tight">{title}</h1>
@@ -73,17 +75,22 @@ export function CaseCard({ study }: { study: CaseStudy }) {
 }
 
 export function CtaBand({
-  title = 'Find out where you’re losing customers',
+  lines = [
+    { text: 'Find your', tone: 'chrome' },
+    { text: 'leaks.', tone: 'gold' },
+  ],
   body = AUDIT_DELIVERABLE,
 }: {
-  title?: string
+  lines?: LiquidLine[]
   body?: string
 }) {
   return (
     <section className="section-padding relative overflow-hidden">
       <div className="absolute inset-0 bg-gold/5" aria-hidden="true" />
       <div className="container-custom relative max-w-3xl text-center">
-        <h2 className="font-display text-3xl md:text-5xl font-bold mb-6">{title}</h2>
+        <Reveal>
+          <LiquidText as="h2" lines={lines} className="mb-6" style={{ fontSize: 'clamp(2.4rem, 8vw, 5.5rem)' }} />
+        </Reveal>
         <p className="text-lg text-white/70 mb-8 leading-relaxed">{body}</p>
         <PrimaryCta className="text-lg px-8 py-4 rounded-full" />
         <p className="mt-6 text-sm text-white/50">

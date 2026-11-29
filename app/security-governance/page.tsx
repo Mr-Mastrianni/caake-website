@@ -47,7 +47,7 @@ export default function SecurityGovernancePage() {
         lede="Plain answers about what we do. We don’t claim certifications we don’t hold, so ask us anything specific your organization needs."
       />
 
-      <section className="section-padding pt-0">
+      <section className="px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
         <div className="container-custom max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6">
           {practices.map((p) => (
             <div key={p.title} className="card p-8">

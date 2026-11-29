@@ -50,7 +50,7 @@ export default function AboutPage() {
         lede={`C.A.A.K.E. is a small team in ${SITE.city}, ${SITE.regionName}. We design and build websites, booking and follow-up systems, custom apps and AI tools, and we teach teams to use AI well.`}
       />
 
-      <section className="section-padding pt-0">
+      <section className="px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
         <div className="container-custom max-w-3xl space-y-6 text-white/75 leading-relaxed text-lg">
           <p>
             Most agencies do one thing: a website, or ads, or “AI consulting.” Small businesses end up juggling three

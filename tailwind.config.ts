@@ -31,6 +31,7 @@ const config: Config = {
         display: ['Playfair Display', 'Georgia', 'serif'],
         body: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
+        block: ['var(--font-block)', 'Impact', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         'hero': ['4.5rem', { lineHeight: '1.1', fontWeight: '700' }],

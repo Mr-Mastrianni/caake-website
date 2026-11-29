@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
+import { Inter, Playfair_Display, Bungee } from 'next/font/google'
 import './globals.css'
 import { SiteChrome } from '@/components/site-chrome'
 import { OrganizationSchema, WebsiteSchema } from '@/components/metadata'
@@ -13,6 +13,14 @@ const inter = Inter({
 const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
+  display: 'swap',
+})
+
+// Big, blocky, slightly robotic display face for animated headlines.
+const bungee = Bungee({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-block',
   display: 'swap',
 })
 
@@ -56,7 +64,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} dark`}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${bungee.variable} dark`}>
       <head>
         <OrganizationSchema />
         <WebsiteSchema />
