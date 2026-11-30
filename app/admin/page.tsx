@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { requireAdminPage } from '@/lib/admin-auth'
 import { getStats, listRuns } from '@/lib/db'
 import { fmt } from '@/lib/format'
@@ -52,6 +53,11 @@ export default async function AdminOverview() {
           ))}
         </div>
       )}
+
+      <Link href="/admin/capital-readiness" className="card block space-y-1 p-4">
+        <h2 className="text-lg font-semibold text-gold">Capital Readiness</h2>
+        <p className="text-sm text-white/70">Track the entity review, Indiana filing and financing roadmap.</p>
+      </Link>
 
       <section className="space-y-3">
         <h2 className="font-semibold text-lg">Run agents</h2>
