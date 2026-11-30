@@ -1,5 +1,6 @@
 import 'server-only'
 import { neon } from '@neondatabase/serverless'
+import type { CapitalProgress } from '@/lib/capital-progress'
 
 // ---------- types ----------
 export type LeadStatus = 'new' | 'contacted' | 'booked' | 'won' | 'lost'
@@ -271,4 +272,53 @@ export async function getStats() {
     leads_total: number; leads_7d: number; leads_found: number
     leads_converted: number; pending_approvals: number; clients_total: number
   }
+}
+
+// ---------- capital readiness ----------
+let capitalReady: Promise<unknown> | null = null
+
+async function capitalSql(): Promise<Sql> {
+  const q = client()
+  if (!capitalReady) {
+    capitalReady = q.query(`CREATE TABLE IF NOT EXISTS capital_task_progress (
+     task_id text PRIMARY KEY,
+     status text NOT NULL CHECK (status IN ('To do', 'In progress', 'Waiting', 'Done')),
+     note text NOT NULL CHECK (char_length(note) <= 1200),
+     due_date date,
+     revision integer NOT NULL DEFAULT 1,
+     updated_at timestamptz NOT NULL DEFAULT now()
+   )`).catch((error: unknown) => {
+      capitalReady = null
+      throw error
+    })
+  }
+  await capitalReady
+  return q
+}
+
+export async function listCapitalProgress(): Promise<CapitalProgress[]> {
+  const q = await capitalSql()
+  return (await q.query(
+    `SELECT task_id, status, note, to_char(due_date::timestamp, 'YYYY-MM-DD') AS due_date, revision FROM capital_task_progress`
+  )) as CapitalProgress[]
+}
+
+export async function saveCapitalProgress(progress: CapitalProgress): Promise<CapitalProgress | null> {
+  const q = await capitalSql()
+  const params = [progress.task_id, progress.status, progress.note, progress.due_date]
+  const rows = (progress.revision === 0
+    ? await q.query(
+        `INSERT INTO capital_task_progress (task_id, status, note, due_date)
+         VALUES ($1, $2, $3, $4) ON CONFLICT (task_id) DO NOTHING
+         RETURNING task_id, status, note, to_char(due_date::timestamp, 'YYYY-MM-DD') AS due_date, revision`,
+        params
+      )
+    : await q.query(
+        `UPDATE capital_task_progress
+         SET status = $2, note = $3, due_date = $4, revision = revision + 1, updated_at = now()
+         WHERE task_id = $1 AND revision = $5
+         RETURNING task_id, status, note, to_char(due_date::timestamp, 'YYYY-MM-DD') AS due_date, revision`,
+        [...params, progress.revision]
+      )) as CapitalProgress[]
+  return rows[0] ?? null
 }

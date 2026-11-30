@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <ClerkProvider appearance={{ baseTheme: dark }}>
       <div className="min-h-screen md:flex">
-        <aside className="md:w-56 md:min-h-screen border-b md:border-b-0 md:border-r border-white/10 bg-cosmic p-4 flex md:flex-col gap-4">
+        <aside className="min-w-0 md:w-56 md:shrink-0 md:min-h-screen border-b md:border-b-0 md:border-r border-white/10 bg-cosmic p-4 flex flex-col gap-4">
           <div className="flex items-center justify-between md:block">
             <div className="font-display text-lg font-bold text-gold">C.A.A.K.E. OS</div>
             <div className="md:hidden"><UserButton /></div>
@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <AdminNav />
           <div className="hidden md:block mt-auto"><UserButton showName /></div>
         </aside>
-        <div className="flex-1 p-4 md:p-8 max-w-6xl">{children}</div>
+        <div className="min-w-0 flex-1 p-4 md:p-8 max-w-6xl">{children}</div>
       </div>
     </ClerkProvider>
   )
