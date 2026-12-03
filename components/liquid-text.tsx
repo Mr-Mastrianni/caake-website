@@ -45,6 +45,7 @@ export function LiquidText({
               </span>
             )
           })}
+          {li < lines.length - 1 ? ' ' : ''}
         </span>
       ))}
     </Tag>
