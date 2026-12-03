@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Check } from 'lucide-react'
 import { CASE_STUDIES } from '@/lib/site'
-import { CtaBand, StatusBadge } from '@/components/marketing'
+import { CaseVideo, CtaBand, StatusBadge } from '@/components/marketing'
 import { pageMetadata, BreadcrumbSchema } from '@/components/metadata'
 
 export function generateStaticParams() {
@@ -49,6 +49,12 @@ export default function CaseStudyPage({ params }: { params: { slug: string } }) 
             >
               {c.urlLabel ?? 'Visit'} ↗
             </a>
+          )}
+
+          {c.video && (
+            <div className="mb-12">
+              <CaseVideo video={c.video} />
+            </div>
           )}
 
           <section className="mb-10">

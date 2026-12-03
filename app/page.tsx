@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, Search, Hammer, Rocket, Globe, MessageSquareReply, AppWindow, Bot, GraduationCap, Users } from 'lucide-react'
+import { ArrowRight, Search, Hammer, Rocket, Globe, MessageSquareReply, AppWindow, Bot, GraduationCap, Users, Check, Store, Stethoscope } from 'lucide-react'
 import { CASE_STUDIES, PACKAGES, SERVICES, SITE, SMALL_BUSINESS_SITES } from '@/lib/site'
-import { CaseCard, CtaBand, PrimaryCta } from '@/components/marketing'
+import { CaseCard, CaseVideo, CtaBand, PrimaryCta } from '@/components/marketing'
 import { LiquidText } from '@/components/liquid-text'
 import { AnimatedLogo } from '@/components/animated-logo'
 
@@ -41,13 +41,41 @@ const leaks = [
   'Staff retype the same information into three systems',
 ]
 
-const featured = ['evv-homecare-platform', 'indiana-university', 'living-oncology', 'blessed-recovery-agency']
+const featured = ['delta-3n', 'indiana-university', 'evv-homecare-platform', 'blessed-recovery-agency']
+
+const audiences = [
+  {
+    icon: Store,
+    title: 'For small businesses',
+    lede: 'A website that turns visitors into customers, plus AI that keeps up with them for you.',
+    points: [
+      'A new or rebuilt website, designed for phones first',
+      'AI that drafts a reply to every new inquiry within minutes (you approve it)',
+      'Missed-call text-back, booking reminders and review requests',
+      'Hands-on AI training for you and your staff',
+    ],
+    cta: { label: 'Book a free Lead Leak Audit', href: '/book-call' },
+  },
+  {
+    icon: Stethoscope,
+    title: 'For hospitals, universities & clinics',
+    lede: 'Supervised AI workers and custom software for clinical, research and academic teams.',
+    points: [
+      'Delta 3N: AI workers in use by an oncologist at Indiana University',
+      'Approved vendor to Indiana University for AI training, apps and animation',
+      'An offline-first EVV caregiver app for home care agencies',
+      'A person reviews every AI output before it’s used',
+    ],
+    cta: { label: 'See Delta 3N', href: '/work/delta-3n' },
+  },
+]
 
 export default function HomePage() {
   const featuredStudies = featured
     .map((slug) => CASE_STUDIES.find((c) => c.slug === slug))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
   const startPrice = PACKAGES.find((p) => p.slug === 'launch-site')?.price
+  const iuVideo = CASE_STUDIES.find((c) => c.slug === 'indiana-university')?.video
 
   return (
     <div className="overflow-hidden">
@@ -63,7 +91,7 @@ export default function HomePage() {
           <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
             <AnimatedLogo className="w-48 sm:w-60 md:w-72 mb-6" />
             <p className="text-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] mb-4 pop-in" style={{ animationDelay: '0.3s' }}>
-              Websites · Booking & follow-up · Custom apps · AI
+              Websites · AI automation · Custom apps
             </p>
             <LiquidText
               className="mb-6"
@@ -74,18 +102,54 @@ export default function HomePage() {
               ]}
             />
             <p className="text-xl md:text-2xl text-white font-semibold mb-3 pop-in" style={{ animationDelay: '1.4s' }}>
-              We find the leaks. Then we build the fix.
+              We build your website and put AI to work across your business.
             </p>
             <p className="text-lg md:text-xl text-white/70 mb-10 max-w-2xl leading-relaxed pop-in" style={{ animationDelay: '1.6s' }}>
-              C.A.A.K.E. is a {SITE.city}, {SITE.regionName} team that builds the websites, booking and follow-up
-              systems, custom apps and AI tools that small businesses and healthcare organizations run on.
+              A {SITE.city}, {SITE.regionName} team. We design websites people book from, then use AI to answer
+              leads, book appointments, follow up and take busywork off your staff. We start by finding where you’re
+              losing customers and fix the biggest leak first, at a fixed price.
             </p>
             <div className="pop-in" style={{ animationDelay: '1.8s' }}>
               <PrimaryCta className="text-lg md:text-xl px-8 md:px-10 py-4 md:py-5 rounded-full shadow-lg shadow-gold/30 font-semibold" />
             </div>
             <p className="mt-4 text-sm text-white/50">
-              Free, 15 minutes, no obligation. Projects from {startPrice}, fixed price.
+              Free, 15 minutes, no obligation. Websites start at {startPrice?.replace(/^From /, '')}, fixed price.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Who we help */}
+      <section className="px-4 sm:px-6 lg:px-8 pt-4 pb-20 md:pb-28">
+        <div className="container-custom">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Two kinds of teams, one build crew</h2>
+            <p className="text-white/65">
+              The same people who build a local shop’s booking site built AI workers for academic medicine. Here’s what
+              that looks like for you.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {audiences.map((a) => (
+              <div key={a.title} className="card p-6 md:p-8 flex flex-col">
+                <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center mb-4">
+                  <a.icon className="w-6 h-6 text-gold" aria-hidden="true" />
+                </div>
+                <h3 className="font-block text-2xl uppercase mb-2">{a.title}</h3>
+                <p className="text-white/75 mb-5 leading-relaxed">{a.lede}</p>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {a.points.map((pt) => (
+                    <li key={pt} className="flex gap-3 text-white/80 text-sm leading-relaxed">
+                      <Check className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" aria-hidden="true" />
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+                <Link href={a.cta.href} className="btn btn-secondary self-start gap-2">
+                  {a.cta.label} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -153,6 +217,11 @@ export default function HomePage() {
               See all work <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
+          {iuVideo && (
+            <div className="mb-8 max-w-4xl">
+              <CaseVideo video={iuVideo} />
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {featuredStudies.map((c) => (
               <CaseCard key={c.slug} study={c} />
