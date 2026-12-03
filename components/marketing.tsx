@@ -39,6 +39,7 @@ export function PageHero({
 
 const statusStyles: Record<CaseStatus, string> = {
   Live: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+  'In use': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
   'Ongoing engagement': 'bg-gold/10 text-gold border-gold/30',
   'Private deployment': 'bg-cyan/10 text-cyan-light border-cyan/30',
   'Internal tool': 'bg-purple/10 text-purple-light border-purple/30',
@@ -106,5 +107,23 @@ export function CtaBand({
         </p>
       </div>
     </section>
+  )
+}
+
+export function CaseVideo({ video }: { video: NonNullable<CaseStudy['video']> }) {
+  return (
+    <figure className="card overflow-hidden">
+      <video
+        src={video.src}
+        poster={video.poster}
+        controls
+        muted
+        playsInline
+        loop
+        preload="metadata"
+        className="w-full aspect-video bg-black"
+      />
+      <figcaption className="px-4 py-3 text-sm text-white/60">{video.caption}</figcaption>
+    </figure>
   )
 }

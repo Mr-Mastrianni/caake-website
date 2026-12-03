@@ -132,7 +132,7 @@ export const SERVICES: Service[] = [
     title: 'AI assistants & automation',
     plain: 'Assistants and agents that draft replies, sort paperwork, summarize research and hand the judgment calls back to a person.',
     bestFor: 'Teams doing the same writing, sorting or lookup work every day.',
-    examples: ['Inbound reply drafting (human approves every message)', 'AI Director content agent'],
+    examples: ['Delta 3N: supervised AI workers used at IU', 'Inbound reply drafting (you approve every message)'],
   },
   {
     id: 'training',
@@ -150,7 +150,7 @@ export const SERVICES: Service[] = [
   },
 ]
 
-export type CaseStatus = 'Live' | 'Private deployment' | 'Ongoing engagement' | 'Internal tool' | 'In development'
+export type CaseStatus = 'Live' | 'In use' | 'Private deployment' | 'Ongoing engagement' | 'Internal tool' | 'In development'
 
 export type CaseStudy = {
   slug: string
@@ -166,7 +166,13 @@ export type CaseStudy = {
   url?: string
   urlLabel?: string
   note?: string
+  // Optional video shown on the case study (and on the homepage for featured work).
+  video?: { src: string; poster?: string; caption: string }
 }
+
+// IU animation: drop the file in /public/work/ and set the path here, e.g. '/work/iu-animation.mp4'.
+// Leave empty and the video blocks stay hidden.
+export const IU_ANIMATION_SRC = ''
 
 // Only facts already claimed elsewhere by C.A.A.K.E. No invented metrics, clients or quotes.
 export const CASE_STUDIES: CaseStudy[] = [
@@ -182,13 +188,40 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Hands-on training in SBAR builders for structured clinical communication',
       'The PCTF prompting framework (Persona, Context, Task, Format) taught in workshops',
       'Custom applications built for university teams',
-      'AI-produced commercial and communications content',
+      'An animated video and other AI-produced communications content',
     ],
     result: [
       'Approved vendor status with ongoing work across multiple departments',
       'Additional applications currently in progress',
     ],
-    services: ['AI training', 'Custom apps', 'Content'],
+    services: ['AI training', 'Custom apps', 'Animation & content'],
+    video: IU_ANIMATION_SRC
+      ? { src: IU_ANIMATION_SRC, caption: 'Animation created for Indiana University' }
+      : undefined,
+  },
+  {
+    slug: 'delta-3n',
+    client: 'Delta 3N',
+    title: 'Supervised AI workers for clinical and academic teams',
+    industry: 'Academic medicine',
+    status: 'In use',
+    summary:
+      'A platform of a dozen role-based AI workers that draft clinical, research and academic documents. It’s used by an oncologist at Indiana University, and a person reviews every draft before it’s used.',
+    problem:
+      'Physicians and faculty spend hours on documents with strict formats: case write-ups, IRB applications, NIH biosketches, manuscripts, recommendation letters. General chatbots don’t know those formats and leave no record of what they produced.',
+    built: [
+      'Clinical workers: Clinical Case Builder, Meta-Analysis Builder and SBAR handoff builder',
+      'Academic workers: IRB applications, NIH biosketches, manuscripts and abstracts, CV formatting, statements of impact and pro forma financial projections',
+      'Communication workers: recommendation letters and an email responder',
+      'Structured inputs for each worker (for example PICO questions for a meta-analysis) so every draft follows the right format',
+      'An operations center with version history, so every draft can be traced',
+      'A required human review step: nothing is used until a person approves it',
+    ],
+    result: [
+      'In use by an oncologist at Indiana University',
+      'A dozen document types handled in one supervised platform',
+    ],
+    services: ['AI automation', 'Custom apps', 'Healthcare'],
   },
   {
     slug: 'evv-homecare-platform',
