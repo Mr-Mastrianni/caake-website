@@ -10,7 +10,7 @@ import { CTA } from '@/lib/site'
 // which have their own layout.
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ''
-  const bare = pathname.startsWith('/admin') || pathname.startsWith('/sign-in')
+  const bare = ['/admin', '/sign-in', '/sign-up', '/portal', '/go'].some((p) => pathname.startsWith(p))
 
   if (bare) return <>{children}</>
 

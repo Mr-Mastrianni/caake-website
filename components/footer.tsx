@@ -16,6 +16,7 @@ const footerLinks = {
     { name: 'About', href: '/about' },
     { name: 'Resources', href: '/resources' },
     { name: 'Contact', href: '/contact' },
+    { name: 'Client login', href: '/sign-in' },
   ],
   legal: [
     { name: 'Privacy Policy', href: '/privacy' },

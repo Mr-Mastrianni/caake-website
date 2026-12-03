@@ -5,7 +5,7 @@ import type { CapitalProgress } from '@/lib/capital-progress'
 // ---------- types ----------
 export type LeadStatus = 'new' | 'contacted' | 'booked' | 'won' | 'lost'
 export type LeadSource = 'inbound_contact' | 'inbound_booking' | 'agent_found'
-export type MessageKind = 'reply' | 'outreach' | 'retention'
+export type MessageKind = 'reply' | 'outreach' | 'retention' | 'reminder'
 export type MessageStatus = 'draft' | 'approved' | 'rejected' | 'sent'
 
 export interface Lead {
@@ -46,6 +46,12 @@ export interface Client {
   notes: string | null
   last_contact_at: string | null
   created_at: string
+  stage: string
+  service: string | null
+  goal: string | null
+  portal_invited_at: string | null
+  onboarding: Record<string, unknown> | null
+  onboarded_at: string | null
 }
 
 export interface AgentRun {
@@ -100,6 +106,48 @@ const SCHEMA = [
      created_at timestamptz NOT NULL DEFAULT now(),
      decided_at timestamptz
    )`,
+  `ALTER TABLE clients ADD COLUMN IF NOT EXISTS stage text NOT NULL DEFAULT 'onboarding'`,
+  `ALTER TABLE clients ADD COLUMN IF NOT EXISTS service text`,
+  `ALTER TABLE clients ADD COLUMN IF NOT EXISTS goal text`,
+  `ALTER TABLE clients ADD COLUMN IF NOT EXISTS portal_invited_at timestamptz`,
+  `ALTER TABLE clients ADD COLUMN IF NOT EXISTS onboarding jsonb`,
+  `ALTER TABLE clients ADD COLUMN IF NOT EXISTS onboarded_at timestamptz`,
+  `CREATE INDEX IF NOT EXISTS clients_email_lower ON clients (lower(email))`,
+  `CREATE TABLE IF NOT EXISTS client_steps (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+     stage text NOT NULL,
+     title text NOT NULL,
+     detail text,
+     owner text NOT NULL DEFAULT 'us',
+     key text,
+     due_at timestamptz,
+     status text NOT NULL DEFAULT 'todo',
+     done_at timestamptz,
+     done_by text,
+     created_at timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS client_steps_client ON client_steps (client_id)`,
+  `CREATE TABLE IF NOT EXISTS client_activity (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+     kind text NOT NULL,
+     body text NOT NULL,
+     visible boolean NOT NULL DEFAULT true,
+     author text,
+     created_at timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS client_activity_client ON client_activity (client_id, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS learning_progress (
+     client_id uuid NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+     module text NOT NULL,
+     known jsonb NOT NULL DEFAULT '[]'::jsonb,
+     quiz_best int,
+     quiz_total int,
+     quiz_attempts int NOT NULL DEFAULT 0,
+     updated_at timestamptz NOT NULL DEFAULT now(),
+     PRIMARY KEY (client_id, module)
+   )`,
   `CREATE TABLE IF NOT EXISTS agent_runs (
      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
      agent text NOT NULL, status text NOT NULL, summary text,
@@ -119,6 +167,12 @@ async function sql(): Promise<Sql> {
   }
   await _ready
   return c
+}
+
+/** Run a parameterised query (schema is created on first use). Used by lib/clients.ts. */
+export async function query<T>(text: string, params: unknown[] = []): Promise<T[]> {
+  const q = await sql()
+  return (await q.query(text, params)) as T[]
 }
 
 // ---------- business memory ----------
