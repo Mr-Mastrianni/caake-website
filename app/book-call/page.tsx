@@ -1,397 +1,230 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import anime from 'animejs'
-import { 
-  Calendar, 
-  Clock, 
-  Video, 
-  CheckCircle, 
-  ArrowRight,
-  Sparkles,
-  Target,
-  Zap,
-  User,
-  Mail,
-  Building2,
-  Briefcase,
-  MessageSquare
-} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft, ArrowRight, Check, Clock, Video, Target, Sparkles, Zap, CheckCircle } from 'lucide-react'
+import { LiquidText } from '@/components/liquid-text'
+import { LIQUID_BG } from '@/lib/liquid'
+import { SITE } from '@/lib/site'
+import { cn } from '@/lib/utils'
 
-gsap.registerPlugin(ScrollTrigger)
+const HELP = [
+  'More calls & bookings',
+  'A new or better website',
+  'Automatic follow-up with leads',
+  'A custom app or client portal',
+  'AI tools or staff AI training',
+  'Not sure yet',
+]
+const INDUSTRIES = [
+  'Home care',
+  'Clinic or practice',
+  'Recovery & behavioral health',
+  'Wellness or med spa',
+  'Professional services',
+  'Food, retail or local shop',
+  'Other',
+]
+const LEAKS = [
+  'Missed calls go to voicemail',
+  'Slow replies to inquiries',
+  'Site is hard to use on a phone',
+  'Booking takes too long',
+  'No-shows',
+  'Hard to find on Google',
+  'Too much manual paperwork',
+]
+const TIMES = ['Morning', 'Afternoon', 'Evening']
 
-const prefersReducedMotion = (): boolean => {
-  if (typeof window === 'undefined') return false
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const STEPS = ['What you need', 'Your business', 'Your leaks', 'Your contact']
+
+const expect = [
+  { icon: Target, title: 'A 15-minute call', body: 'How customers find you, how they book, and what happens after hours.' },
+  { icon: Sparkles, title: 'A teardown in 2 business days', body: 'A short write-up or Loom video of every leak we find.' },
+  { icon: Zap, title: 'One fixed price', body: 'To fix the biggest leak. Most first projects start at $1,500–$2,500.' },
+  { icon: CheckCircle, title: 'Yours to keep', body: 'Use it with us, with someone else, or on your own. No hard sell.' },
+]
+
+type Form = {
+  help: string[]
+  company: string
+  site: string
+  industry: string
+  leaks: string[]
+  notes: string
+  name: string
+  email: string
+  phone: string
+  time: string
 }
 
-const benefits = [
-  {
-    icon: Target,
-    title: 'Opportunity Assessment',
-    description: 'We identify the highest-impact automation opportunities in your business.'
-  },
-  {
-    icon: Sparkles,
-    title: 'Solution Blueprint',
-    description: 'You get a clear roadmap of what to build, in what order, and why.'
-  },
-  {
-    icon: Zap,
-    title: 'Implementation Plan',
-    description: 'Understand timelines, resources needed, and expected ROI.'
-  },
-  {
-    icon: CheckCircle,
-    title: 'No Pressure',
-    description: 'This is a genuine strategy session. No hard sell, ever.'
-  },
-]
+const empty: Form = {
+  help: [],
+  company: '',
+  site: '',
+  industry: '',
+  leaks: [],
+  notes: '',
+  name: '',
+  email: '',
+  phone: '',
+  time: '',
+}
 
-const formFields = [
-  { name: 'name', label: 'Full Name', type: 'text', icon: User, placeholder: 'John Smith' },
-  { name: 'email', label: 'Work Email', type: 'email', icon: Mail, placeholder: 'john@company.com' },
-  { name: 'company', label: 'Company', type: 'text', icon: Building2, placeholder: 'Acme Inc' },
-]
+function Chip({
+  label,
+  on,
+  onClick,
+  big,
+}: {
+  label: string
+  on: boolean
+  onClick: () => void
+  big?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={cn(
+        'relative overflow-hidden rounded-xl border text-left transition-all duration-300 active:scale-[0.97]',
+        big ? 'px-5 py-4 text-base md:text-lg font-semibold' : 'px-4 py-2.5 text-sm',
+        on
+          ? 'border-gold bg-gold/15 text-white shadow-[0_0_24px_rgba(212,175,55,0.25)]'
+          : 'border-white/15 bg-white/5 text-white/80 hover:border-gold/50 hover:bg-white/10',
+      )}
+    >
+      <span className="relative z-10 flex items-center gap-2">
+        <span
+          className={cn(
+            'flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border transition-all',
+            on ? 'border-gold bg-gold text-midnight scale-110' : 'border-white/30',
+          )}
+          aria-hidden="true"
+        >
+          {on && <Check size={13} strokeWidth={3} />}
+        </span>
+        {label}
+      </span>
+    </button>
+  )
+}
+
+function Field({
+  id,
+  label,
+  ...rest
+}: { id: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-semibold mb-2 text-white/85">
+        {label}
+      </label>
+      <input
+        id={id}
+        {...rest}
+        className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-lg text-white placeholder-white/30 transition focus:border-gold focus:bg-white/10 focus:outline-none focus-visible:outline-none focus:ring-4 focus:ring-gold/15"
+      />
+    </div>
+  )
+}
+
+const BURST = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2
+  const d = 120 + (i % 3) * 40
+  return { x: Math.cos(a) * d, y: Math.sin(a) * d, r: (i % 2 ? 1 : -1) * (180 + i * 20), bolt: i % 3 === 0, delay: 0.6 + (i % 4) * 0.05 }
+})
+
+function Nut({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
+      <polygon points="10,1 18,5.5 18,14.5 10,19 2,14.5 2,5.5" fill="#D4AF37" />
+      <circle cx="10" cy="10" r="3.6" fill="#0A0A0F" />
+    </svg>
+  )
+}
+function Bolt({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 28" aria-hidden="true">
+      <polygon points="10,1 17,4.5 17,10 10,13 3,10 3,4.5" fill="#F4D03F" />
+      <rect x="7" y="11" width="6" height="16" rx="1.5" fill="#D4AF37" />
+      {[14, 17.5, 21, 24.5].map((y) => (
+        <line key={y} x1="7" y1={y} x2="13" y2={y + 1.4} stroke="#0A0A0F" strokeOpacity=".5" strokeWidth="1" />
+      ))}
+    </svg>
+  )
+}
 
 export default function BookCallPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    role: '',
-    challenge: '',
-  })
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [isSending, setIsSending] = useState(false)
+  const [step, setStep] = useState(0)
+  const [f, setF] = useState<Form>(empty)
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const [done, setDone] = useState(false)
   const [honeypot, setHoneypot] = useState('')
-  const [focusedField, setFocusedField] = useState<string | null>(null)
-  const formRef = useRef<HTMLFormElement>(null)
-  const heroRef = useRef<HTMLDivElement>(null)
-  const benefitsRef = useRef<HTMLDivElement>(null)
-  const formContainerRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const lastView = useRef('0')
 
-  // GSAP Scroll Animations
   useEffect(() => {
-    if (prefersReducedMotion()) return
-    
-    const ctx = gsap.context(() => {
-      // Hero animation
-      gsap.from('.booking-hero', {
-        y: 50,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out'
-      })
+    const view = done ? 'done' : String(step)
+    if (lastView.current === view) return
+    lastView.current = view
+    headingRef.current?.focus()
+    const top = cardRef.current?.getBoundingClientRect().top ?? 0
+    if (top < 80) cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [step, done])
 
-      // Benefits stagger
-      gsap.from('.benefit-item', {
-        scrollTrigger: {
-          trigger: benefitsRef.current,
-          start: 'top 80%',
-        },
-        x: -30,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.12,
-        ease: 'power3.out'
-      })
+  const toggle = (key: 'help' | 'leaks', v: string) =>
+    setF((p) => ({ ...p, [key]: p[key].includes(v) ? p[key].filter((x) => x !== v) : [...p[key], v] }))
 
-      // Form container slide in
-      gsap.from('.form-container', {
-        scrollTrigger: {
-          trigger: formContainerRef.current,
-          start: 'top 85%',
-        },
-        x: 50,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out'
-      })
-
-      // Form fields stagger
-      gsap.from('.form-field', {
-        scrollTrigger: {
-          trigger: formRef.current,
-          start: 'top 85%',
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: 'power2.out'
-      })
-    })
-
-    return () => ctx.revert()
-  }, [])
-
-  // Success animation
-  useEffect(() => {
-    if (!isSubmitted || prefersReducedMotion()) return
-    
-    // Success icon bounce in
-    anime({
-      targets: '.success-icon',
-      scale: [0, 1.2, 1],
-      opacity: [0, 1],
-      duration: 800,
-      easing: 'easeOutElastic(1, .5)'
-    })
-
-    // Checkmark draw
-    anime({
-      targets: '.success-check path',
-      strokeDashoffset: [anime.setDashoffset, 0],
-      duration: 600,
-      delay: 300,
-      easing: 'easeOutQuad'
-    })
-
-    // Success text fade up
-    anime({
-      targets: '.success-text > *',
-      translateY: [30, 0],
-      opacity: [0, 1],
-      duration: 600,
-      delay: anime.stagger(150, { start: 400 }),
-      easing: 'easeOutQuad'
-    })
-
-    // Confetti burst
-    const confetti = document.querySelectorAll('.confetti-piece')
-    confetti.forEach((piece, i) => {
-      anime({
-        targets: piece,
-        translateX: () => anime.random(-200, 200),
-        translateY: () => anime.random(-200, 100),
-        rotate: () => anime.random(0, 360),
-        scale: [1, 0],
-        opacity: [1, 0],
-        duration: 1000,
-        delay: 600 + i * 50,
-        easing: 'easeOutExpo'
-      })
-    })
-  }, [isSubmitted])
-
-  // Form field focus choreography with anime.js
-  useEffect(() => {
-    if (prefersReducedMotion()) return
-
-    const inputs = document.querySelectorAll('.form-input-wrapper')
-    
-    inputs.forEach((wrapper) => {
-      const input = wrapper.querySelector('input, select, textarea')
-      const icon = wrapper.querySelector('.field-icon')
-      const border = wrapper.querySelector('.field-border')
-      
-      if (!input) return
-
-      const handleFocus = () => {
-        // Scale up wrapper slightly
-        anime({
-          targets: wrapper,
-          scale: 1.02,
-          duration: 200,
-          easing: 'easeOutQuad'
-        })
-
-        // Border glow animation
-        anime({
-          targets: border,
-          borderColor: '#D4AF37',
-          boxShadow: '0 0 0 3px rgba(212, 175, 55, 0.1)',
-          duration: 200,
-          easing: 'easeOutQuad'
-        })
-
-        // Icon color change + rotation
-        if (icon) {
-          anime({
-            targets: icon,
-            color: '#D4AF37',
-            rotate: '1turn',
-            scale: 1.1,
-            duration: 400,
-            easing: 'easeOutElastic(1, .5)'
-          })
-        }
-
-        // Label float up
-        const label = wrapper.querySelector('.field-label')
-        if (label) {
-          anime({
-            targets: label,
-            translateY: -5,
-            color: '#D4AF37',
-            duration: 200,
-            easing: 'easeOutQuad'
-          })
-        }
-      }
-
-      const handleBlur = () => {
-        // Scale back
-        anime({
-          targets: wrapper,
-          scale: 1,
-          duration: 200,
-          easing: 'easeOutQuad'
-        })
-
-        // Border back to normal
-        anime({
-          targets: border,
-          borderColor: 'rgba(255, 255, 255, 0.1)',
-          boxShadow: '0 0 0 0 rgba(212, 175, 55, 0)',
-          duration: 200,
-          easing: 'easeOutQuad'
-        })
-
-        // Icon back to normal
-        if (icon) {
-          anime({
-            targets: icon,
-            color: 'rgba(255, 255, 255, 0.4)',
-            rotate: 0,
-            scale: 1,
-            duration: 300,
-            easing: 'easeOutQuad'
-          })
-        }
-
-        // Label back
-        const label = wrapper.querySelector('.field-label')
-        if (label) {
-          anime({
-            targets: label,
-            translateY: 0,
-            color: 'rgba(255, 255, 255, 0.8)',
-            duration: 200,
-            easing: 'easeOutQuad'
-          })
-        }
-      }
-
-      input.addEventListener('focus', handleFocus)
-      input.addEventListener('blur', handleBlur)
-    })
-
-    // Button hover animation
-    const submitBtn = document.querySelector('.submit-btn')
-    if (submitBtn) {
-      submitBtn.addEventListener('mouseenter', () => {
-        anime({
-          targets: submitBtn,
-          scale: 1.02,
-          boxShadow: '0 10px 30px rgba(212, 175, 55, 0.3)',
-          duration: 300,
-          easing: 'easeOutQuad'
-        })
-      })
-
-      submitBtn.addEventListener('mouseleave', () => {
-        anime({
-          targets: submitBtn,
-          scale: 1,
-          boxShadow: '0 0 0 rgba(0,0,0,0)',
-          duration: 300,
-          easing: 'easeOutQuad'
-        })
-      })
-
-      // Button click ripple
-      submitBtn.addEventListener('click', (e) => {
-        const rect = (submitBtn as HTMLElement).getBoundingClientRect()
-        const x = (e as MouseEvent).clientX - rect.left
-        const y = (e as MouseEvent).clientY - rect.top
-
-        const ripple = document.createElement('span')
-        ripple.style.cssText = `
-          position: absolute;
-          width: 10px;
-          height: 10px;
-          background: rgba(255, 255, 255, 0.4);
-          border-radius: 50%;
-          left: ${x}px;
-          top: ${y}px;
-          transform: translate(-50%, -50%) scale(0);
-          pointer-events: none;
-        `
-        submitBtn.appendChild(ripple)
-
-        anime({
-          targets: ripple,
-          scale: [0, 30],
-          opacity: [1, 0],
-          duration: 600,
-          easing: 'easeOutQuad',
-          complete: () => ripple.remove()
-        })
-      })
+  const validate = (): string => {
+    if (step === 0 && f.help.length === 0) return 'Pick at least one so we know where to look.'
+    if (step === 1 && !f.company.trim()) return 'What’s your business called?'
+    if (step === 3) {
+      if (!f.name.trim()) return 'Please add your name.'
+      if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return 'Please add a valid email so we can send your audit.'
     }
+    return ''
+  }
 
-    // Benefit item hover
-    document.querySelectorAll('.benefit-item').forEach((item) => {
-      item.addEventListener('mouseenter', () => {
-        const icon = item.querySelector('.benefit-icon')
-        anime({
-          targets: item,
-          x: 5,
-          duration: 300,
-          easing: 'easeOutQuad'
-        })
-        if (icon) {
-          anime({
-            targets: icon,
-            scale: 1.2,
-            rotate: [0, -10, 10, 0],
-            duration: 500,
-            easing: 'easeOutElastic(1, .5)'
-          })
-        }
-      })
-
-      item.addEventListener('mouseleave', () => {
-        const icon = item.querySelector('.benefit-icon')
-        anime({
-          targets: item,
-          x: 0,
-          duration: 300,
-          easing: 'easeOutQuad'
-        })
-        if (icon) {
-          anime({
-            targets: icon,
-            scale: 1,
-            rotate: 0,
-            duration: 300,
-            easing: 'easeOutQuad'
-          })
-        }
-      })
-    })
-  }, [])
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const next = () => {
+    const e = validate()
+    setError(e)
+    if (!e) setStep((s) => Math.min(s + 1, STEPS.length - 1))
+  }
+  const back = () => {
     setError('')
-    setIsSending(true)
+    setStep((s) => Math.max(s - 1, 0))
+  }
+
+  const submit = async () => {
+    const e = validate()
+    setError(e)
+    if (e) return
+    setSending(true)
+    const message = [
+      `Wants help with: ${f.help.join(', ')}`,
+      f.site && `Website: ${f.site}`,
+      f.leaks.length > 0 && `Possible leaks: ${f.leaks.join(', ')}`,
+      f.phone && `Phone: ${f.phone}`,
+      f.time && `Best time to talk: ${f.time}`,
+      f.notes && `Notes: ${f.notes}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
     try {
       const res = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           source: 'booking',
-          name: formData.name,
-          email: formData.email,
-          company: formData.company,
-          role: formData.role,
-          message: formData.challenge,
+          name: f.name.trim(),
+          email: f.email.trim(),
+          company: f.company.trim(),
+          role: f.industry || undefined,
+          message,
           website: honeypot,
         }),
       })
@@ -399,250 +232,351 @@ export default function BookCallPage() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Something went wrong')
       }
+      setDone(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please email us directly.')
-      setIsSending(false)
-      return
-    }
-    setIsSending(false)
-    // Animate form out before showing success
-    if (!prefersReducedMotion()) {
-      anime({
-        targets: '.form-content',
-        opacity: 0,
-        scale: 0.95,
-        duration: 300,
-        easing: 'easeInQuad',
-        complete: () => setIsSubmitted(true)
-      })
-    } else {
-      setIsSubmitted(true)
+      setError(
+        err instanceof Error
+          ? `${err.message} You can also call ${SITE.phone} or email ${SITE.email}.`
+          : 'Something went wrong.',
+      )
+    } finally {
+      setSending(false)
     }
   }
 
+  const progress = done ? 100 : ((step + 1) / STEPS.length) * 100
+  const firstName = f.name.trim().split(' ')[0]
+
   return (
     <div className="overflow-hidden">
-      {/* Hero */}
-      <section ref={heroRef} className="section-padding pt-32">
-        <div className="container-custom">
-          <div className="booking-hero max-w-3xl mx-auto text-center">
-            <span className="text-gold text-sm font-medium uppercase tracking-wider">Book a Call</span>
-            <h1 className="font-display text-5xl md:text-6xl font-bold mt-4 mb-6">
-              Let&apos;s Build Your{' '}
-              <span className="text-gold-gradient">Recipe</span>
-            </h1>
-            <p className="text-xl text-white/60">
-              Book a 30-minute strategy call. Walk away with a 90-day automation roadmap—
-              whether you work with us or not.
-            </p>
-          </div>
+      <section className="px-4 pt-10 md:pt-16 pb-8 md:pb-12">
+        <div className="container-custom max-w-4xl text-center">
+          <p className="text-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] mb-4 pop-in">
+            Free Lead Leak Audit · {`15 minutes`}
+          </p>
+          <LiquidText
+            startDelay={0.2}
+            style={{ fontSize: 'clamp(2.4rem, 8vw, 5.25rem)' }}
+            lines={[
+              { text: 'Find your', tone: 'chrome' },
+              { text: 'leaks.', tone: 'gold' },
+            ]}
+            className="mb-5"
+          />
+          <p className="text-lg md:text-xl text-white/75 max-w-2xl mx-auto pop-in" style={{ animationDelay: '0.9s' }}>
+            Four quick steps, about a minute. Then we show you exactly where customers slip away.
+          </p>
         </div>
       </section>
 
-      {/* Main Content */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-            {/* Left: Benefits */}
-            <div ref={benefitsRef} className="lg:sticky lg:top-32 lg:self-start">
-              <h2 className="font-display text-3xl font-bold mb-8">
-                What to <span className="text-gold">Expect</span>
-              </h2>
-
-              <div className="space-y-6">
-                {benefits.map((item, index) => (
-                  <div key={item.title} className="benefit-item flex gap-4 cursor-pointer">
-                    <div className="benefit-icon flex-shrink-0 w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center">
-                      <item.icon className="w-6 h-6 text-gold" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">{item.title}</h3>
-                      <p className="text-white/60 text-sm">{item.description}</p>
-                    </div>
-                  </div>
-                ))}
+      <section className="px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
+        <div className="container-custom grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 max-w-6xl mx-auto items-start">
+          {/* Flow */}
+          <div ref={cardRef} className="card p-6 md:p-10 scroll-mt-24 relative overflow-hidden">
+            {/* Liquid progress tube */}
+            <div className="mb-8">
+              <div className="flex justify-between text-xs text-white/55 mb-2">
+                <span>{done ? 'All done' : `Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}</span>
+                <span>{Math.round(progress)}%</span>
               </div>
-
-
+              <div
+                className="h-4 rounded-full bg-white/10 border border-white/10 overflow-hidden"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progress)}
+                aria-label="Booking progress"
+              >
+                <div
+                  className="liquid-tube-fill h-full rounded-full"
+                  style={{ width: `${progress}%`, backgroundImage: LIQUID_BG.gold, backgroundColor: '#D4AF37' }}
+                />
+              </div>
             </div>
 
-            {/* Right: Form */}
-            <div ref={formContainerRef}>
-              <div className="form-container card p-8">
-                {!isSubmitted ? (
-                  <div className="form-content">
-                    <div className="flex items-center gap-4 mb-8 pb-8 border-b border-white/10">
-                      <div className="w-12 h-12 rounded-xl bg-gold/20 flex items-center justify-center">
-                        <Calendar className="w-6 h-6 text-gold" />
-                      </div>
-                      <div>
-                        <h3 className="font-display text-xl font-bold">Strategy Call</h3>
-                        <div className="flex items-center gap-4 text-white/60 text-sm mt-1">
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-4 h-4" /> 30 min
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Video className="w-4 h-4" /> Video
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+            {done ? (
+              <div key="done" className="step-in text-center py-4" role="status" aria-live="polite">
+                <div className="relative mx-auto mb-8 h-36 w-36">
+                  {BURST.map((b, i) => (
+                    <span
+                      key={i}
+                      className="burst-piece"
+                      style={
+                        {
+                          '--bx': `${b.x}px`,
+                          '--by': `${b.y}px`,
+                          '--br': `${b.r}deg`,
+                          '--bd': `${b.delay}s`,
+                        } as React.CSSProperties
+                      }
+                    >
+                      {b.bolt ? <Bolt /> : <Nut />}
+                    </span>
+                  ))}
+                  <svg viewBox="0 0 120 120" className="check-draw relative h-full w-full" aria-hidden="true">
+                    <circle cx="60" cy="60" r="52" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" strokeWidth="5" />
+                    <path d="M36 62 L53 78 L86 44" fill="none" stroke="#F4D03F" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <h2 ref={headingRef} tabIndex={-1} className="outline-none focus-visible:outline-none">
+                  <LiquidText
+                    as="span"
+                    startDelay={0.4}
+                    lines={[
+                      { text: firstName ? `You're in,` : `You're in!`, tone: 'chrome' },
+                      ...(firstName ? [{ text: `${firstName}!`, tone: 'gold' as const }] : []),
+                    ]}
+                    style={{ fontSize: 'clamp(2rem, 6vw, 3.75rem)' }}
+                  />
+                </h2>
+                <p className="mt-4 text-lg text-white/80">Your audit request was sent. Here’s what happens next:</p>
+                <ol className="mt-8 space-y-4 text-left max-w-md mx-auto">
+                  {[
+                    'Within one business day we email you to pick a time for your 15-minute call.',
+                    'We review your website, booking path and follow-up before the call.',
+                    'Within 2 business days of the call you get your teardown and a fixed price for the biggest fix.',
+                  ].map((t, i) => (
+                    <li key={i} className="pop-in flex gap-4 items-start" style={{ animationDelay: `${1.2 + i * 0.2}s` }}>
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gold text-midnight font-block">
+                        {i + 1}
+                      </span>
+                      <span className="text-white/85 pt-1.5">{t}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
+                  {SITE.calendarUrl && (
+                    <a href={SITE.calendarUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary text-lg px-6 py-4">
+                      Pick a time now
+                    </a>
+                  )}
+                  <Link href="/work" className="btn btn-secondary px-6 py-4">
+                    See our work while you wait
+                  </Link>
+                </div>
+                <p className="mt-6 text-sm text-white/50">
+                  Need us sooner? Call{' '}
+                  <a href={SITE.phoneHref} className="text-gold hover:underline">
+                    {SITE.phone}
+                  </a>
+                </p>
+              </div>
+            ) : (
+              <form
+                key={step}
+                className="step-in"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (step < STEPS.length - 1) next()
+                  else submit()
+                }}
+                noValidate
+              >
+                <input
+                  type="text"
+                  name="website"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
 
-                    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
-                      {/* Name Field */}
-                      <div className="form-field form-input-wrapper">
-                        <label className="field-label block text-sm font-medium mb-2 text-white/80">
-                          Full Name
-                        </label>
-                        <div className="field-border relative rounded-lg bg-white/5 border border-white/10 transition-all">
-                          <User className="field-icon absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                          <input
-                            type="text"
-                            required
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            className="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-white"
-                            placeholder="John Smith"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Email Field */}
-                      <div className="form-field form-input-wrapper">
-                        <label className="field-label block text-sm font-medium mb-2 text-white/80">
-                          Work Email
-                        </label>
-                        <div className="field-border relative rounded-lg bg-white/5 border border-white/10 transition-all">
-                          <Mail className="field-icon absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                          <input
-                            type="email"
-                            required
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            className="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-white"
-                            placeholder="john@company.com"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Company & Role Row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="form-field form-input-wrapper">
-                          <label className="field-label block text-sm font-medium mb-2 text-white/80">
-                            Company
-                          </label>
-                          <div className="field-border relative rounded-lg bg-white/5 border border-white/10 transition-all">
-                            <Building2 className="field-icon absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                            <input
-                              type="text"
-                              required
-                              value={formData.company}
-                              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                              className="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-white"
-                              placeholder="Acme Inc"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-field form-input-wrapper">
-                          <label className="field-label block text-sm font-medium mb-2 text-white/80">
-                            Role
-                          </label>
-                          <div className="field-border relative rounded-lg bg-white/5 border border-white/10 transition-all">
-                            <Briefcase className="field-icon absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                            <select
-                              required
-                              value={formData.role}
-                              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                              className="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-white appearance-none cursor-pointer"
-                            >
-                              <option value="" className="bg-midnight">Select...</option>
-                              <option value="ceo" className="bg-midnight">CEO / Founder</option>
-                              <option value="cto" className="bg-midnight">CTO / VP Engineering</option>
-                              <option value="coo" className="bg-midnight">COO / VP Operations</option>
-                              <option value="cmo" className="bg-midnight">CMO / VP Marketing</option>
-                              <option value="other" className="bg-midnight">Other</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Challenge Field */}
-                      <div className="form-field form-input-wrapper">
-                        <label className="field-label block text-sm font-medium mb-2 text-white/80">
-                          What&apos;s your biggest automation challenge?
-                        </label>
-                        <div className="field-border relative rounded-lg bg-white/5 border border-white/10 transition-all">
-                          <MessageSquare className="field-icon absolute left-3 top-3 w-5 h-5 text-white/40" />
-                          <textarea
-                            rows={4}
-                            value={formData.challenge}
-                            onChange={(e) => setFormData({ ...formData, challenge: e.target.value })}
-                            className="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-white resize-none"
-                            placeholder="Tell us about your current pain points..."
-                          />
-                        </div>
-                      </div>
-
-                      <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-                      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-                      <button 
-                        type="submit" 
-                        disabled={isSending}
-                        className="submit-btn btn btn-primary w-full justify-center text-lg relative overflow-hidden disabled:opacity-60"
-                      >
-                        {isSending ? 'Sending...' : 'Schedule Your Call'}
-                        <ArrowRight className="ml-2" size={18} />
-                      </button>
-
-                      <p className="text-white/40 text-xs text-center">
-                        We respect your privacy. No spam, ever.
-                      </p>
-                    </form>
-                  </div>
-                ) : (
-                  <div className="success-state text-center py-8 relative">
-                    {/* Confetti pieces */}
-                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                      {[...Array(12)].map((_, i) => (
-                        <div
-                          key={i}
-                          className="confetti-piece absolute w-3 h-3 rounded-full"
-                          style={{
-                            backgroundColor: ['#D4AF37', '#7C3AED', '#06B6D4'][i % 3],
-                            left: '50%',
-                            top: '30%',
-                          }}
-                        />
+                {step === 0 && (
+                  <fieldset>
+                    <legend>
+                      <h2 ref={headingRef} tabIndex={-1} className="font-block text-2xl md:text-4xl uppercase leading-tight mb-2 outline-none focus-visible:outline-none">
+                        What do you want <span className="text-gold">help with?</span>
+                      </h2>
+                    </legend>
+                    <p className="text-white/60 mb-6">Pick as many as you like.</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {HELP.map((h) => (
+                        <Chip key={h} big label={h} on={f.help.includes(h)} onClick={() => toggle('help', h)} />
                       ))}
                     </div>
+                  </fieldset>
+                )}
 
-                    <div className="success-icon w-24 h-24 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-6 relative">
-                      <CheckCircle className="success-check w-12 h-12 text-gold" />
-                    </div>
-
-                    <div className="success-text">
-                      <h3 className="font-display text-2xl font-bold mb-4">You&apos;re All Set!</h3>
-                      <p className="text-white/60 mb-6">
-                        Thanks for booking. We&apos;ve sent a confirmation email with your meeting details.
-                        Looking forward to strategizing with you!
-                      </p>
-                      <div className="text-white/40 text-sm">
-                        Didn&apos;t receive it? Check your spam folder or{' '}
-                        <a href="mailto:mastrianni@caake.org" className="text-gold hover:underline">
-                          contact us
-                        </a>
-                      </div>
+                {step === 1 && (
+                  <div>
+                    <h2 ref={headingRef} tabIndex={-1} className="font-block text-2xl md:text-4xl uppercase leading-tight mb-6 outline-none focus-visible:outline-none">
+                      Tell us about your <span className="text-gold">business</span>
+                    </h2>
+                    <div className="space-y-5">
+                      <Field
+                        id="bc-company"
+                        label="Business name"
+                        value={f.company}
+                        onChange={(e) => setF({ ...f, company: e.target.value })}
+                        placeholder="Your business"
+                        autoComplete="organization"
+                        autoFocus
+                        maxLength={200}
+                      />
+                      <Field
+                        id="bc-site"
+                        label="Website (if you have one)"
+                        value={f.site}
+                        onChange={(e) => setF({ ...f, site: e.target.value })}
+                        placeholder="yourbusiness.com"
+                        inputMode="url"
+                        maxLength={200}
+                      />
+                      <fieldset>
+                        <legend className="block text-sm font-semibold mb-3 text-white/85">What kind of business?</legend>
+                        <div className="flex flex-wrap gap-2">
+                          {INDUSTRIES.map((x) => (
+                            <Chip key={x} label={x} on={f.industry === x} onClick={() => setF({ ...f, industry: f.industry === x ? '' : x })} />
+                          ))}
+                        </div>
+                      </fieldset>
                     </div>
                   </div>
                 )}
-              </div>
-            </div>
+
+                {step === 2 && (
+                  <div>
+                    <h2 ref={headingRef} tabIndex={-1} className="font-block text-2xl md:text-4xl uppercase leading-tight mb-2 outline-none focus-visible:outline-none">
+                      Where are customers <span className="text-gold">slipping away?</span>
+                    </h2>
+                    <p className="text-white/60 mb-6">Your best guess is fine. Skip it if you’re not sure.</p>
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {LEAKS.map((x) => (
+                        <Chip key={x} label={x} on={f.leaks.includes(x)} onClick={() => toggle('leaks', x)} />
+                      ))}
+                    </div>
+                    <label htmlFor="bc-notes" className="block text-sm font-semibold mb-2 text-white/85">
+                      Anything else? (optional)
+                    </label>
+                    <textarea
+                      id="bc-notes"
+                      rows={3}
+                      maxLength={1500}
+                      value={f.notes}
+                      onChange={(e) => setF({ ...f, notes: e.target.value })}
+                      placeholder="e.g. we get lots of calls on weekends but nobody answers"
+                      className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white placeholder-white/30 transition focus:border-gold focus:bg-white/10 focus:outline-none focus-visible:outline-none focus:ring-4 focus:ring-gold/15 resize-none"
+                    />
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div>
+                    <h2 ref={headingRef} tabIndex={-1} className="font-block text-2xl md:text-4xl uppercase leading-tight mb-6 outline-none focus-visible:outline-none">
+                      Where should we send <span className="text-gold">your audit?</span>
+                    </h2>
+                    <div className="space-y-5">
+                      <Field
+                        id="bc-name"
+                        label="Your name"
+                        value={f.name}
+                        onChange={(e) => setF({ ...f, name: e.target.value })}
+                        autoComplete="name"
+                        autoFocus
+                        maxLength={200}
+                      />
+                      <Field
+                        id="bc-email"
+                        label="Email"
+                        type="email"
+                        value={f.email}
+                        onChange={(e) => setF({ ...f, email: e.target.value })}
+                        autoComplete="email"
+                        maxLength={320}
+                      />
+                      <Field
+                        id="bc-phone"
+                        label="Phone (optional)"
+                        type="tel"
+                        value={f.phone}
+                        onChange={(e) => setF({ ...f, phone: e.target.value })}
+                        autoComplete="tel"
+                        maxLength={40}
+                      />
+                      <fieldset>
+                        <legend className="block text-sm font-semibold mb-3 text-white/85">Best time for a quick call?</legend>
+                        <div className="flex flex-wrap gap-2">
+                          {TIMES.map((x) => (
+                            <Chip key={x} label={x} on={f.time === x} onClick={() => setF({ ...f, time: f.time === x ? '' : x })} />
+                          ))}
+                        </div>
+                      </fieldset>
+                    </div>
+                  </div>
+                )}
+
+                {error && (
+                  <p role="alert" className="mt-6 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                    {error}
+                  </p>
+                )}
+
+                <div className="mt-8 flex items-center justify-between gap-3">
+                  {step > 0 ? (
+                    <button type="button" onClick={back} className="btn btn-ghost gap-2 px-4">
+                      <ArrowLeft size={18} aria-hidden="true" /> Back
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="btn btn-primary gap-2 text-lg px-7 py-4 rounded-full font-semibold disabled:opacity-60"
+                  >
+                    {step < STEPS.length - 1 ? (
+                      <>
+                        {step === 2 && f.leaks.length === 0 && !f.notes ? 'Skip' : 'Next'}
+                        <ArrowRight size={20} aria-hidden="true" />
+                      </>
+                    ) : sending ? (
+                      'Sending…'
+                    ) : (
+                      <>
+                        Get my free audit <ArrowRight size={20} aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                </div>
+                {step === STEPS.length - 1 && (
+                  <p className="mt-4 text-xs text-white/45 text-right">We’ll only use this to set up your audit. No spam.</p>
+                )}
+              </form>
+            )}
           </div>
+
+          {/* What to expect */}
+          <aside className="lg:sticky lg:top-28">
+            <div className="flex items-center gap-4 mb-6 text-white/70 text-sm">
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-gold" aria-hidden="true" /> 15 min
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Video className="w-4 h-4 text-gold" aria-hidden="true" /> Phone or video
+              </span>
+              <span className="text-gold font-semibold">Free</span>
+            </div>
+            <h2 className="font-block text-2xl uppercase mb-6">
+              What you <span className="text-gold">get</span>
+            </h2>
+            <ul className="space-y-5">
+              {expect.map((x, i) => (
+                <li key={x.title} className="pop-in flex gap-4" style={{ animationDelay: `${0.6 + i * 0.15}s` }}>
+                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gold/10">
+                    <x.icon className="h-6 w-6 text-gold" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg">{x.title}</h3>
+                    <p className="text-white/60 text-sm">{x.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </aside>
         </div>
       </section>
-
-
     </div>
   )
 }
